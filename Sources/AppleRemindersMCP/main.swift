@@ -1,3 +1,5 @@
 import Foundation
 
-fputs("Apple Reminders MCP Server starting...\n", stderr)
+let transport = StdioTransport()
+let server = MCPServer(transport: transport)
+await server.run()
