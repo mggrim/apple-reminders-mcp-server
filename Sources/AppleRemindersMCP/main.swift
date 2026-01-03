@@ -1,5 +1,6 @@
 import Foundation
 
 let transport = StdioTransport()
-let server = MCPServer(transport: transport)
+let store = ReminderStore()
+let server = MCPServer(transport: transport, store: store)
 await server.run()

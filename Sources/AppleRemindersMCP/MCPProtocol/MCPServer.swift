@@ -2,12 +2,14 @@ import Foundation
 
 actor MCPServer {
     private let transport: StdioTransport
+    private let toolHandler: ToolHandler
     private var initialized = false
     private let protocolVersion = "2025-11-25"
     private let serverInfo = ["name": "apple-reminders-mcp", "version": "1.0.0"]
 
-    init(transport: StdioTransport) {
+    init(transport: StdioTransport, store: ReminderStore) {
         self.transport = transport
+        self.toolHandler = ToolHandler(store: store)
     }
 
     func run() async {
@@ -76,8 +78,7 @@ actor MCPServer {
     }
 
     private func handleToolsList(id: RequestID) -> JSONRPCResponse {
-        // Placeholder - will be filled in Task 6
-        let tools: [[String: Any]] = []
+        let tools = ToolRegistry.toMCPFormat()
         return .success(id: id, result: ["tools": tools])
     }
 
@@ -87,7 +88,14 @@ actor MCPServer {
             return .error(id: id, code: -32602, message: "Invalid params: missing tool name")
         }
 
-        // Placeholder - will dispatch to tool handlers
-        return .error(id: id, code: -32601, message: "Tool not found: \(toolName)")
+        let arguments = params["arguments"] as? [String: Any] ?? [:]
+        let result = await toolHandler.handle(tool: toolName, arguments: arguments)
+
+        let response: [String: Any] = [
+            "content": result.content,
+            "isError": result.isError
+        ]
+
+        return .success(id: id, result: response)
     }
 }
