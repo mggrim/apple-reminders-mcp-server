@@ -13,22 +13,17 @@ actor MCPServer {
     }
 
     func run() async {
-        await transport.log("Server starting...")
+        transport.log("Server starting...")
 
         while true {
-            do {
-                guard let request = try await transport.readMessage() else {
-                    await transport.log("Connection closed")
-                    break
-                }
-
-                let response = await handleRequest(request)
-                if let response = response {
-                    try await transport.writeMessage(response)
-                }
-            } catch {
-                await transport.log("Error: \(error)")
+            guard let request = transport.readMessage() else {
+                transport.log("Connection closed")
                 break
+            }
+
+            let response = await handleRequest(request)
+            if let response = response {
+                transport.writeMessage(response)
             }
         }
     }
@@ -36,7 +31,7 @@ actor MCPServer {
     private func handleRequest(_ request: JSONRPCRequest) async -> JSONRPCResponse? {
         // Notifications (no id) don't get responses
         guard let id = request.id else {
-            await handleNotification(request)
+            handleNotification(request)
             return nil
         }
 
@@ -54,15 +49,15 @@ actor MCPServer {
         }
     }
 
-    private func handleNotification(_ request: JSONRPCRequest) async {
+    private func handleNotification(_ request: JSONRPCRequest) {
         switch request.method {
         case "notifications/initialized":
             initialized = true
-            await transport.log("Client initialized")
+            transport.log("Client initialized")
         case "notifications/cancelled":
-            await transport.log("Request cancelled")
+            transport.log("Request cancelled")
         default:
-            await transport.log("Unknown notification: \(request.method)")
+            transport.log("Unknown notification: \(request.method)")
         }
     }
 

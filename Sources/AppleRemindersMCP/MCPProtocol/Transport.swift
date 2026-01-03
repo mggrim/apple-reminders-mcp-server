@@ -1,47 +1,55 @@
 import Foundation
 
-actor StdioTransport {
-    private let input = FileHandle.standardInput
-    private let output = FileHandle.standardOutput
+// Non-actor class to handle blocking stdio operations
+final class StdioTransport: @unchecked Sendable {
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
 
     init() {
         encoder.outputFormatting = [.sortedKeys]
+        // Disable output buffering
+        setbuf(stdout, nil)
     }
 
-    func readMessage() async throws -> JSONRPCRequest? {
+    func readMessage() -> JSONRPCRequest? {
         guard let line = readLine() else {
             return nil
         }
 
         guard !line.isEmpty else {
-            return try await readMessage()
+            return readMessage()
         }
 
         guard let data = line.data(using: .utf8) else {
-            throw TransportError.invalidEncoding
+            log("Error: Invalid UTF-8 encoding in input")
+            return readMessage()
         }
 
-        return try decoder.decode(JSONRPCRequest.self, from: data)
+        do {
+            return try decoder.decode(JSONRPCRequest.self, from: data)
+        } catch {
+            log("Error decoding JSON: \(error)")
+            return readMessage()
+        }
     }
 
-    func writeMessage(_ response: JSONRPCResponse) throws {
-        let data = try encoder.encode(response)
-        guard var jsonString = String(data: data, encoding: .utf8) else {
-            throw TransportError.invalidEncoding
+    func writeMessage(_ response: JSONRPCResponse) {
+        do {
+            let data = try encoder.encode(response)
+            guard let jsonString = String(data: data, encoding: .utf8) else {
+                log("Error: Could not encode response to UTF-8")
+                return
+            }
+            print(jsonString)
+            fflush(stdout)
+        } catch {
+            log("Error encoding response: \(error)")
         }
-        jsonString += "\n"
-
-        guard let outputData = jsonString.data(using: .utf8) else {
-            throw TransportError.invalidEncoding
-        }
-
-        output.write(outputData)
     }
 
     func log(_ message: String) {
         fputs("[AppleRemindersMCP] \(message)\n", stderr)
+        fflush(stderr)
     }
 }
 
