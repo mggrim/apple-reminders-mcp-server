@@ -79,11 +79,32 @@ export async function listReminders(options: ListRemindersOptions = {}): Promise
 
   const { listName, completed, flagged, priority, query, limit = 50 } = options;
 
+  // Build a 'whose' clause for server-side filtering (much faster than iterating)
+  const whoseClauses: string[] = [];
+  if (completed !== undefined) {
+    whoseClauses.push(`completed is ${completed}`);
+  }
+  if (flagged !== undefined) {
+    whoseClauses.push(`flagged is ${flagged}`);
+  }
+  if (priority !== undefined) {
+    whoseClauses.push(`priority is ${priority}`);
+  }
+  if (query) {
+    const escapedQuery = query.replace(/"/g, '\\"');
+    whoseClauses.push(`name contains "${escapedQuery}"`);
+  }
+
+  const whoseClause = whoseClauses.length > 0 ? ` whose ${whoseClauses.join(' and ')}` : '';
+  // The filter expression used inline with each property batch extraction.
+  // "name of (reminders of aList whose ...)" extracts all names in ONE IPC call,
+  // vs iterating reminders and doing "name of aReminder" per item (one IPC each).
+  const filterExpr = `(reminders of aList${whoseClause})`;
+
   let script = `
 tell application "Reminders"
   set output to ""
   set reminderCount to 0
-
 `;
 
   // Get target lists
@@ -95,103 +116,47 @@ tell application "Reminders"
 
   script += `
   repeat with aList in targetLists
-    repeat with aReminder in reminders of aList
-      set includeReminder to true
+    set lName to name of aList
+    set lId to id of aList
+    set theIds to id of ${filterExpr}
+    set theNames to name of ${filterExpr}
+    set theBodies to body of ${filterExpr}
+    set theDueDates to due date of ${filterExpr}
+    set theAlldayDueDates to allday due date of ${filterExpr}
+    set theRemindMeDates to remind me date of ${filterExpr}
+    set thePriorities to priority of ${filterExpr}
+    set theCompleted to completed of ${filterExpr}
+    set theCompletionDates to completion date of ${filterExpr}
+    set theFlagged to flagged of ${filterExpr}
+    set theCreationDates to creation date of ${filterExpr}
+    set theModificationDates to modification date of ${filterExpr}
 
-`;
+    if (count of theIds) is 0 then
+    else
+      set maxI to count of theIds
+      if maxI > (${limit} - reminderCount) then set maxI to (${limit} - reminderCount)
 
-  // Build filter conditions
-  if (completed !== undefined) {
-    script += `      if completed of aReminder is not ${completed} then
-        set includeReminder to false
-      end if
-
-`;
-  }
-
-  if (flagged !== undefined) {
-    script += `      if flagged of aReminder is not ${flagged} then
-        set includeReminder to false
-      end if
-
-`;
-  }
-
-  if (priority !== undefined) {
-    script += `      if priority of aReminder is not ${priority} then
-        set includeReminder to false
-      end if
-
-`;
-  }
-
-  if (query) {
-    const escapedQuery = query.replace(/"/g, '\\"');
-    script += `      set reminderName to name of aReminder
-      set reminderBody to body of aReminder
-      if reminderBody is missing value then set reminderBody to ""
-      if not ((reminderName contains "${escapedQuery}") or (reminderBody contains "${escapedQuery}")) then
-        set includeReminder to false
-      end if
-
-`;
-  }
-
-  script += `      if includeReminder then
+      repeat with i from 1 to maxI
         set output to output & "REMINDER_START\\n"
-        set output to output & "ID:" & id of aReminder & "\\n"
-        set output to output & "NAME:" & name of aReminder & "\\n"
-
-        set reminderBody to body of aReminder
-        if reminderBody is not missing value then
-          set output to output & "BODY:" & reminderBody & "\\n"
-        else
-          set output to output & "BODY:missing value\\n"
-        end if
-
-        set reminderDueDate to due date of aReminder
-        if reminderDueDate is not missing value then
-          set output to output & "DUE_DATE:" & reminderDueDate & "\\n"
-        else
-          set output to output & "DUE_DATE:missing value\\n"
-        end if
-
-        set reminderAlldayDueDate to allday due date of aReminder
-        if reminderAlldayDueDate is not missing value then
-          set output to output & "ALLDAY_DUE_DATE:" & reminderAlldayDueDate & "\\n"
-        else
-          set output to output & "ALLDAY_DUE_DATE:missing value\\n"
-        end if
-
-        set reminderRemindMeDate to remind me date of aReminder
-        if reminderRemindMeDate is not missing value then
-          set output to output & "REMIND_ME_DATE:" & reminderRemindMeDate & "\\n"
-        else
-          set output to output & "REMIND_ME_DATE:missing value\\n"
-        end if
-
-        set output to output & "PRIORITY:" & priority of aReminder & "\\n"
-        set output to output & "COMPLETED:" & completed of aReminder & "\\n"
-
-        set reminderCompletionDate to completion date of aReminder
-        if reminderCompletionDate is not missing value then
-          set output to output & "COMPLETION_DATE:" & reminderCompletionDate & "\\n"
-        else
-          set output to output & "COMPLETION_DATE:missing value\\n"
-        end if
-
-        set output to output & "FLAGGED:" & flagged of aReminder & "\\n"
-        set output to output & "CREATION_DATE:" & creation date of aReminder & "\\n"
-        set output to output & "MODIFICATION_DATE:" & modification date of aReminder & "\\n"
-        set output to output & "LIST_ID:" & id of container of aReminder & "\\n"
-        set output to output & "LIST_NAME:" & name of container of aReminder & "\\n"
+        set output to output & "ID:" & (item i of theIds) & "\\n"
+        set output to output & "NAME:" & (item i of theNames) & "\\n"
+        set output to output & "BODY:" & (item i of theBodies) & "\\n"
+        set output to output & "DUE_DATE:" & (item i of theDueDates) & "\\n"
+        set output to output & "ALLDAY_DUE_DATE:" & (item i of theAlldayDueDates) & "\\n"
+        set output to output & "REMIND_ME_DATE:" & (item i of theRemindMeDates) & "\\n"
+        set output to output & "PRIORITY:" & (item i of thePriorities) & "\\n"
+        set output to output & "COMPLETED:" & (item i of theCompleted) & "\\n"
+        set output to output & "COMPLETION_DATE:" & (item i of theCompletionDates) & "\\n"
+        set output to output & "FLAGGED:" & (item i of theFlagged) & "\\n"
+        set output to output & "CREATION_DATE:" & (item i of theCreationDates) & "\\n"
+        set output to output & "MODIFICATION_DATE:" & (item i of theModificationDates) & "\\n"
+        set output to output & "LIST_ID:" & lId & "\\n"
+        set output to output & "LIST_NAME:" & lName & "\\n"
         set output to output & "REMINDER_END\\n"
 
         set reminderCount to reminderCount + 1
-      end if
-
-      if reminderCount ≥ ${limit} then exit repeat
-    end repeat
+      end repeat
+    end if
     if reminderCount ≥ ${limit} then exit repeat
   end repeat
 
