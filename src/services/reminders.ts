@@ -3,7 +3,13 @@
  */
 
 import { executeAppleScriptFile, ensureRemindersRunning } from './applescript.js';
-import { parseDate, toAppleScriptDate, toAppleScriptAllDayDate, mapPriority } from './dateUtils.js';
+import {
+  parseDate,
+  appleScriptDateBlock,
+  parseAppleScriptComponents,
+  APPLESCRIPT_DATE_COMPONENTS_HANDLER,
+  mapPriority,
+} from './dateUtils.js';
 import {
   ReminderItem,
   ReminderList,
@@ -39,15 +45,15 @@ function parseReminder(reminderText: string): ReminderItem | null {
     id: data.ID,
     name: data.NAME,
     body: data.BODY && data.BODY !== 'missing value' ? data.BODY : undefined,
-    dueDate: data.DUE_DATE && data.DUE_DATE !== 'missing value' ? new Date(data.DUE_DATE) : undefined,
-    alldayDueDate: data.ALLDAY_DUE_DATE && data.ALLDAY_DUE_DATE !== 'missing value' ? new Date(data.ALLDAY_DUE_DATE) : undefined,
-    remindMeDate: data.REMIND_ME_DATE && data.REMIND_ME_DATE !== 'missing value' ? new Date(data.REMIND_ME_DATE) : undefined,
+    dueDate: parseAppleScriptComponents(data.DUE_DATE) ?? undefined,
+    alldayDueDate: parseAppleScriptComponents(data.ALLDAY_DUE_DATE) ?? undefined,
+    remindMeDate: parseAppleScriptComponents(data.REMIND_ME_DATE) ?? undefined,
     priority: parseInt(data.PRIORITY || '0'),
     completed: data.COMPLETED === 'true',
-    completionDate: data.COMPLETION_DATE && data.COMPLETION_DATE !== 'missing value' ? new Date(data.COMPLETION_DATE) : undefined,
+    completionDate: parseAppleScriptComponents(data.COMPLETION_DATE) ?? undefined,
     flagged: data.FLAGGED === 'true',
-    creationDate: new Date(data.CREATION_DATE || Date.now()),
-    modificationDate: new Date(data.MODIFICATION_DATE || Date.now()),
+    creationDate: parseAppleScriptComponents(data.CREATION_DATE) ?? new Date(),
+    modificationDate: parseAppleScriptComponents(data.MODIFICATION_DATE) ?? new Date(),
     listId: data.LIST_ID || '',
     listName: data.LIST_NAME || '',
   };
@@ -79,7 +85,7 @@ export async function listReminders(options: ListRemindersOptions = {}): Promise
 
   const { listName, completed, flagged, priority, query, limit = 50 } = options;
 
-  let script = `
+  let script = `${APPLESCRIPT_DATE_COMPONENTS_HANDLER}
 tell application "Reminders"
   set output to ""
   set reminderCount to 0
@@ -151,21 +157,21 @@ tell application "Reminders"
 
         set reminderDueDate to due date of aReminder
         if reminderDueDate is not missing value then
-          set output to output & "DUE_DATE:" & reminderDueDate & "\\n"
+          set output to output & "DUE_DATE:" & (my dateComponents(reminderDueDate)) & "\\n"
         else
           set output to output & "DUE_DATE:missing value\\n"
         end if
 
         set reminderAlldayDueDate to allday due date of aReminder
         if reminderAlldayDueDate is not missing value then
-          set output to output & "ALLDAY_DUE_DATE:" & reminderAlldayDueDate & "\\n"
+          set output to output & "ALLDAY_DUE_DATE:" & (my dateComponents(reminderAlldayDueDate)) & "\\n"
         else
           set output to output & "ALLDAY_DUE_DATE:missing value\\n"
         end if
 
         set reminderRemindMeDate to remind me date of aReminder
         if reminderRemindMeDate is not missing value then
-          set output to output & "REMIND_ME_DATE:" & reminderRemindMeDate & "\\n"
+          set output to output & "REMIND_ME_DATE:" & (my dateComponents(reminderRemindMeDate)) & "\\n"
         else
           set output to output & "REMIND_ME_DATE:missing value\\n"
         end if
@@ -175,14 +181,14 @@ tell application "Reminders"
 
         set reminderCompletionDate to completion date of aReminder
         if reminderCompletionDate is not missing value then
-          set output to output & "COMPLETION_DATE:" & reminderCompletionDate & "\\n"
+          set output to output & "COMPLETION_DATE:" & (my dateComponents(reminderCompletionDate)) & "\\n"
         else
           set output to output & "COMPLETION_DATE:missing value\\n"
         end if
 
         set output to output & "FLAGGED:" & flagged of aReminder & "\\n"
-        set output to output & "CREATION_DATE:" & creation date of aReminder & "\\n"
-        set output to output & "MODIFICATION_DATE:" & modification date of aReminder & "\\n"
+        set output to output & "CREATION_DATE:" & (my dateComponents(creation date of aReminder)) & "\\n"
+        set output to output & "MODIFICATION_DATE:" & (my dateComponents(modification date of aReminder)) & "\\n"
         set output to output & "LIST_ID:" & id of container of aReminder & "\\n"
         set output to output & "LIST_NAME:" & name of container of aReminder & "\\n"
         set output to output & "REMINDER_END\\n"
@@ -209,7 +215,7 @@ end tell
 export async function getReminderById(id: string): Promise<ReminderItem> {
   await ensureRemindersRunning();
 
-  const script = `
+  const script = `${APPLESCRIPT_DATE_COMPONENTS_HANDLER}
 tell application "Reminders"
   set targetReminder to reminder id "${id.replace(/"/g, '\\"')}"
 
@@ -226,21 +232,21 @@ tell application "Reminders"
 
   set reminderDueDate to due date of targetReminder
   if reminderDueDate is not missing value then
-    set output to output & "DUE_DATE:" & reminderDueDate & "\\n"
+    set output to output & "DUE_DATE:" & (my dateComponents(reminderDueDate)) & "\\n"
   else
     set output to output & "DUE_DATE:missing value\\n"
   end if
 
   set reminderAlldayDueDate to allday due date of targetReminder
   if reminderAlldayDueDate is not missing value then
-    set output to output & "ALLDAY_DUE_DATE:" & reminderAlldayDueDate & "\\n"
+    set output to output & "ALLDAY_DUE_DATE:" & (my dateComponents(reminderAlldayDueDate)) & "\\n"
   else
     set output to output & "ALLDAY_DUE_DATE:missing value\\n"
   end if
 
   set reminderRemindMeDate to remind me date of targetReminder
   if reminderRemindMeDate is not missing value then
-    set output to output & "REMIND_ME_DATE:" & reminderRemindMeDate & "\\n"
+    set output to output & "REMIND_ME_DATE:" & (my dateComponents(reminderRemindMeDate)) & "\\n"
   else
     set output to output & "REMIND_ME_DATE:missing value\\n"
   end if
@@ -250,14 +256,14 @@ tell application "Reminders"
 
   set reminderCompletionDate to completion date of targetReminder
   if reminderCompletionDate is not missing value then
-    set output to output & "COMPLETION_DATE:" & reminderCompletionDate & "\\n"
+    set output to output & "COMPLETION_DATE:" & (my dateComponents(reminderCompletionDate)) & "\\n"
   else
     set output to output & "COMPLETION_DATE:missing value\\n"
   end if
 
   set output to output & "FLAGGED:" & flagged of targetReminder & "\\n"
-  set output to output & "CREATION_DATE:" & creation date of targetReminder & "\\n"
-  set output to output & "MODIFICATION_DATE:" & modification date of targetReminder & "\\n"
+  set output to output & "CREATION_DATE:" & (my dateComponents(creation date of targetReminder)) & "\\n"
+  set output to output & "MODIFICATION_DATE:" & (my dateComponents(modification date of targetReminder)) & "\\n"
   set output to output & "LIST_ID:" & id of container of targetReminder & "\\n"
   set output to output & "LIST_NAME:" & name of container of targetReminder & "\\n"
   set output to output & "REMINDER_END\\n"
@@ -299,6 +305,17 @@ tell application "Reminders"
     script += `  set targetList to default list\n`;
   }
 
+  // Build date values numerically (locale-independent) before the properties record
+  if (parsedDueDate) {
+    script += appleScriptDateBlock(parsedDueDate, 'dueDateValue');
+  }
+  if (parsedAlldayDueDate) {
+    script += appleScriptDateBlock(parsedAlldayDueDate, 'alldayDueDateValue', true);
+  }
+  if (parsedRemindMeDate) {
+    script += appleScriptDateBlock(parsedRemindMeDate, 'remindMeDateValue');
+  }
+
   script += `  tell targetList
     set newReminder to make new reminder with properties {¬
       name:"${name.replace(/"/g, '\\"')}", ¬
@@ -314,19 +331,19 @@ tell application "Reminders"
 
   if (parsedDueDate) {
     script += `, ¬
-      due date:date "${toAppleScriptDate(parsedDueDate)}"¬
+      due date:dueDateValue¬
 `;
   }
 
   if (parsedAlldayDueDate) {
     script += `, ¬
-      allday due date:date "${toAppleScriptAllDayDate(parsedAlldayDueDate)}"¬
+      allday due date:alldayDueDateValue¬
 `;
   }
 
   if (parsedRemindMeDate) {
     script += `, ¬
-      remind me date:date "${toAppleScriptDate(parsedRemindMeDate)}"¬
+      remind me date:remindMeDateValue¬
 `;
   }
 
@@ -391,7 +408,8 @@ tell application "Reminders"
     } else {
       const parsedDate = parseDate(dueDate);
       if (parsedDate) {
-        script += `  set due date of targetReminder to date "${toAppleScriptDate(parsedDate)}"\n`;
+        script += appleScriptDateBlock(parsedDate, 'dueDateValue');
+        script += `  set due date of targetReminder to dueDateValue\n`;
       }
     }
   }
@@ -402,7 +420,8 @@ tell application "Reminders"
     } else {
       const parsedDate = parseDate(alldayDueDate);
       if (parsedDate) {
-        script += `  set allday due date of targetReminder to date "${toAppleScriptAllDayDate(parsedDate)}"\n`;
+        script += appleScriptDateBlock(parsedDate, 'alldayDueDateValue', true);
+        script += `  set allday due date of targetReminder to alldayDueDateValue\n`;
       }
     }
   }
@@ -413,7 +432,8 @@ tell application "Reminders"
     } else {
       const parsedDate = parseDate(remindMeDate);
       if (parsedDate) {
-        script += `  set remind me date of targetReminder to date "${toAppleScriptDate(parsedDate)}"\n`;
+        script += appleScriptDateBlock(parsedDate, 'remindMeDateValue');
+        script += `  set remind me date of targetReminder to remindMeDateValue\n`;
       }
     }
   }

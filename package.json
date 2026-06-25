@@ -6,6 +6,7 @@
   "main": "dist/index.js",
   "scripts": {
     "build": "echo 'Using tsx instead of build - see start script'",
+    "test": "tsx src/services/dateUtils.test.ts",
     "start": "tsx src/index.ts",
     "dev": "tsx src/index.ts",
     "watch": "tsx watch src/index.ts"
