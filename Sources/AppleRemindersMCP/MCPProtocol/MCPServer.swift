@@ -4,7 +4,7 @@ actor MCPServer {
     private let transport: StdioTransport
     private let toolHandler: ToolHandler
     private var initialized = false
-    private let protocolVersion = "2025-11-25"
+    private let protocolVersion = "2024-11-05"
     private let serverInfo = ["name": "apple-reminders-mcp", "version": "1.0.0"]
 
     init(transport: StdioTransport, store: ReminderStore) {
@@ -16,16 +16,23 @@ actor MCPServer {
         transport.log("Server starting...")
 
         while true {
+            transport.log("Waiting for message...")
             guard let request = transport.readMessage() else {
-                transport.log("Connection closed")
+                transport.log("Connection closed (readMessage returned nil)")
                 break
             }
+            transport.log("Received: \(request.method)")
 
             let response = await handleRequest(request)
             if let response = response {
+                transport.log("Sending response...")
                 transport.writeMessage(response)
+                transport.log("Response sent")
+            } else {
+                transport.log("No response needed (notification)")
             }
         }
+        transport.log("Exiting run loop")
     }
 
     private func handleRequest(_ request: JSONRPCRequest) async -> JSONRPCResponse? {

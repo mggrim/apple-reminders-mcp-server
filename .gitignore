@@ -4,3 +4,6 @@
 xcuserdata/
 DerivedData/
 .swiftpm/
+.env
+.env.*
+.build/

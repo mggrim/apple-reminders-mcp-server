@@ -169,6 +169,32 @@ struct ToolRegistry {
                 ],
                 "required": ["title"]
             ]
+        ),
+
+        // MARK: - Email Linking
+        ToolDefinition(
+            name: "link_email_to_reminder",
+            description: "Link an Apple Mail email to a reminder by storing the email's message:// URL in the notes field. The URL becomes a clickable link in Reminders that opens the email.",
+            inputSchema: [
+                "type": "object",
+                "properties": [
+                    "reminderId": ["type": "string", "description": "The reminder ID to link the email to"],
+                    "emailUrl": ["type": "string", "description": "The message:// URL of the email (from Apple Mail's Copy Link or message ID)"],
+                    "emailSubject": ["type": "string", "description": "Optional email subject for display"]
+                ],
+                "required": ["reminderId", "emailUrl"]
+            ]
+        ),
+        ToolDefinition(
+            name: "get_linked_emails",
+            description: "Extract any linked email URLs from a reminder's notes field",
+            inputSchema: [
+                "type": "object",
+                "properties": [
+                    "reminderId": ["type": "string", "description": "The reminder ID to check for linked emails"]
+                ],
+                "required": ["reminderId"]
+            ]
         )
     ]
 

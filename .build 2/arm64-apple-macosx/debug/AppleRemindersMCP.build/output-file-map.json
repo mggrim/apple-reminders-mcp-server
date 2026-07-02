@@ -1,0 +1,61 @@
+{
+  "": {
+    "swift-dependencies": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/master.swiftdeps"
+  },
+  "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/Sources/AppleRemindersMCP/EventKit/Models.swift": {
+    "dependencies": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/Models.d",
+    "object": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/Models.swift.o",
+    "swiftmodule": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/Models~partial.swiftmodule",
+    "swift-dependencies": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/Models.swiftdeps",
+    "diagnostics": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/Models.dia"
+  },
+  "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/Sources/AppleRemindersMCP/EventKit/ReminderStore.swift": {
+    "dependencies": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/ReminderStore.d",
+    "object": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/ReminderStore.swift.o",
+    "swiftmodule": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/ReminderStore~partial.swiftmodule",
+    "swift-dependencies": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/ReminderStore.swiftdeps",
+    "diagnostics": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/ReminderStore.dia"
+  },
+  "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/Sources/AppleRemindersMCP/MCPProtocol/JSONRPCMessage.swift": {
+    "dependencies": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/JSONRPCMessage.d",
+    "object": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/JSONRPCMessage.swift.o",
+    "swiftmodule": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/JSONRPCMessage~partial.swiftmodule",
+    "swift-dependencies": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/JSONRPCMessage.swiftdeps",
+    "diagnostics": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/JSONRPCMessage.dia"
+  },
+  "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/Sources/AppleRemindersMCP/MCPProtocol/MCPServer.swift": {
+    "dependencies": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/MCPServer.d",
+    "object": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/MCPServer.swift.o",
+    "swiftmodule": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/MCPServer~partial.swiftmodule",
+    "swift-dependencies": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/MCPServer.swiftdeps",
+    "diagnostics": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/MCPServer.dia"
+  },
+  "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/Sources/AppleRemindersMCP/MCPProtocol/Transport.swift": {
+    "dependencies": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/Transport.d",
+    "object": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/Transport.swift.o",
+    "swiftmodule": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/Transport~partial.swiftmodule",
+    "swift-dependencies": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/Transport.swiftdeps",
+    "diagnostics": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/Transport.dia"
+  },
+  "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/Sources/AppleRemindersMCP/Tools/ToolHandler.swift": {
+    "dependencies": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/ToolHandler.d",
+    "object": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/ToolHandler.swift.o",
+    "swiftmodule": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/ToolHandler~partial.swiftmodule",
+    "swift-dependencies": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/ToolHandler.swiftdeps",
+    "diagnostics": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/ToolHandler.dia"
+  },
+  "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/Sources/AppleRemindersMCP/Tools/ToolRegistry.swift": {
+    "dependencies": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/ToolRegistry.d",
+    "object": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/ToolRegistry.swift.o",
+    "swiftmodule": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/ToolRegistry~partial.swiftmodule",
+    "swift-dependencies": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/ToolRegistry.swiftdeps",
+    "diagnostics": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/ToolRegistry.dia"
+  },
+  "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/Sources/AppleRemindersMCP/main.swift": {
+    "dependencies": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/main.d",
+    "object": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/main.swift.o",
+    "swiftmodule": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/main~partial.swiftmodule",
+    "swift-dependencies": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/main.swiftdeps",
+    "diagnostics": "/Users/matthewgrimes/Documents/apple-reminders-mcp-server/.build/arm64-apple-macosx/debug/AppleRemindersMCP.build/main.dia"
+  }
+}

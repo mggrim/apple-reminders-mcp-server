@@ -46,6 +46,12 @@ actor ToolHandler {
             case "import_reminder_from_json":
                 return try await handleImportReminder(arguments)
 
+            // MARK: - Email Linking
+            case "link_email_to_reminder":
+                return try await handleLinkEmailToReminder(arguments)
+            case "get_linked_emails":
+                return try await handleGetLinkedEmails(arguments)
+
             default:
                 return .error("Unknown tool: \(tool)")
             }
@@ -210,6 +216,75 @@ actor ToolHandler {
         )
 
         return .success(encode(reminder))
+    }
+
+    // MARK: - Email Linking Handlers
+
+    private func handleLinkEmailToReminder(_ args: [String: Any]) async throws -> ToolResult {
+        guard let reminderId = args["reminderId"] as? String else {
+            return .error("Missing required parameter: reminderId")
+        }
+        guard let emailUrl = args["emailUrl"] as? String else {
+            return .error("Missing required parameter: emailUrl")
+        }
+
+        // Validate it's a message:// URL
+        guard emailUrl.hasPrefix("message://") else {
+            return .error("Invalid email URL: must start with message://")
+        }
+
+        // Get current reminder
+        let reminder = try await store.getReminder(id: reminderId)
+
+        // Build the email link text
+        let emailSubject = args["emailSubject"] as? String
+        let linkText: String
+        if let subject = emailSubject {
+            linkText = "📧 \(subject)\n\(emailUrl)"
+        } else {
+            linkText = "📧 Linked email: \(emailUrl)"
+        }
+
+        // Append to existing notes or create new
+        let newNotes: String
+        if let existingNotes = reminder.notes, !existingNotes.isEmpty {
+            newNotes = "\(existingNotes)\n\n\(linkText)"
+        } else {
+            newNotes = linkText
+        }
+
+        // Update the reminder
+        let updated = try await store.updateReminder(id: reminderId, notes: newNotes)
+        return .success(encode(updated))
+    }
+
+    private func handleGetLinkedEmails(_ args: [String: Any]) async throws -> ToolResult {
+        guard let reminderId = args["reminderId"] as? String else {
+            return .error("Missing required parameter: reminderId")
+        }
+
+        let reminder = try await store.getReminder(id: reminderId)
+
+        guard let notes = reminder.notes else {
+            return .success("{\"emails\": []}")
+        }
+
+        // Extract all message:// URLs from notes
+        let pattern = "message://[^\\s<>\"']+"
+        let regex = try NSRegularExpression(pattern: pattern, options: [])
+        let range = NSRange(notes.startIndex..., in: notes)
+        let matches = regex.matches(in: notes, options: [], range: range)
+
+        let urls = matches.compactMap { match -> String? in
+            guard let range = Range(match.range, in: notes) else { return nil }
+            return String(notes[range])
+        }
+
+        struct LinkedEmails: Codable {
+            let emails: [String]
+        }
+
+        return .success(encode(LinkedEmails(emails: urls)))
     }
 
     // MARK: - Helpers
